@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>VR Museum – Αρχαία Ελλάδα</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/aframe-environment-component@1.4.0/dist/aframe-environment-component.min.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font-family: Arial, sans-serif; background: #000; }
+    .hud {
+      position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; gap: 10px;
+      padding: 12px; pointer-events: none;
+    }
+    .panel {
+      background: rgba(8, 13, 24, 0.78); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 14px;
+      padding: 10px 12px; backdrop-filter: blur(8px); max-width: 70vw; pointer-events: auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .panel h1 { margin: 0 0 6px 0; font-size: 16px; }
+    .panel p { margin: 0; font-size: 12px; line-height: 1.45; }
+    #enterVrBtn {
+      border: 0; border-radius: 999px; padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+      background: linear-gradient(135deg, #10b8ff, #415bff); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    #loading {
+      position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50;
+      background: radial-gradient(circle at center, rgba(13,20,45,.95), rgba(4,7,15,.98)); color: white; text-align: center;
+    }
+    #loading .box { max-width: 600px; padding: 28px; }
+    #loading h2 { margin: 0 0 10px 0; font-size: 28px; }
+    #loading p { margin: 0; opacity: 0.9; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <div id="loading"><div class="box"><h2>Φόρτωση VR Μουσείου…</h2><p>Το μουσείο ανοίγει με link, χωρίς εγκατάσταση. Πατήστε <b>ENTER VR</b> για split-screen λειτουργία σε μάσκα τύπου Cardboard. Κοιτάξτε hotspots, εκθέματα ή zoom icons για 2 δευτερόλεπτα.</p></div></div>
+
+  <div class="hud">
+    <div class="panel">
+      <h1>Σχολικό Ψηφιακό Μουσείο Αρχαίας Ελλάδας</h1>
+      <p>Gaze 2 sec: hotspot → μεταφορά | έκθεμα → προσέγγιση | zoom → ξεχωριστός viewer | floor arrows → teleport γύρω από το βάθρο</p>
+    </div>
+    <div class="panel"><button id="enterVrBtn">ENTER VR</button></div>
+  </div>
+
+  <a-scene renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true" background="color: #0f172a" vr-mode-ui="enabled: true" loading-screen="enabled: false">
+    <a-assets timeout="300000">
+      <img id="poster1" src="assets/logo2.jpeg" crossorigin="anonymous" />
+      <img id="poster2" src="assets/logo3.jpeg" crossorigin="anonymous" />
+      <img id="logoPierce" src="assets/logo_pierce.png" crossorigin="anonymous" />
+
+      <a-asset-item id="model-kylix" src="assets/ΚΥΛΙΞ.glb"></a-asset-item>
+      <a-asset-item id="model-lekythos" src="assets/ΛΗΚΥΘΟΣ.glb"></a-asset-item>
+      <a-asset-item id="model-amphoreas" src="assets/ΑΜΦΟΡΕΑΣ.glb"></a-asset-item>
+      <a-asset-item id="model-diskobolos" src="assets/Ο%20ΔΙΣΚΟΒΟΛΟΣ%20ΤΟΥ%20ΜΥΡΩΝΑ.glb"></a-asset-item>
+      <a-asset-item id="model-hnioxos" src="assets/Ο%20ΗΝΙΟΧΟΣ%20ΤΩΝ%20ΔΕΛΦΩΝ.glb"></a-asset-item>
+      <a-asset-item id="model-doryforos" src="assets/Ο%20ΔΟΡΥΦΟΡΟΣ.glb"></a-asset-item>
+      <a-asset-item id="model-afroditi" src="assets/Η%20ΑΦΡΟΔΙΤΗ%20ΤΗΣ%20ΜΗΛΟΥ.glb"></a-asset-item>
+    </a-assets>
+
+    <a-entity environment="preset: default; skyType: gradient; skyColor: #081120; horizonColor: #14213d; ground: flat; groundColor: #6b7280; fog: 0.42"></a-entity>
+
+    <a-entity id="museum-shell">
+      <a-box position="0 3 -14" width="30" height="8" depth="0.2" color="#d9d4c4"></a-box>
+      <a-box position="0 3 14" width="30" height="8" depth="0.2" color="#d9d4c4"></a-box>
+      <a-box position="-14 3 0" width="0.2" height="8" depth="30" color="#d9d4c4"></a-box>
+      <a-box position="14 3 0" width="0.2" height="8" depth="30" color="#d9d4c4"></a-box>
+      <a-box position="0 6.05 0" width="30" height="0.2" depth="30" color="#ece8dd"></a-box>
+      <a-plane position="0 0.01 0" width="30" height="30" rotation="-90 0 0" color="#b7b09f" material="roughness: 0.9"></a-plane>
+    </a-entity>
+
+    <a-entity id="lights">
+      <a-entity light="type: ambient; intensity: 0.85; color: #ffffff"></a-entity>
+      <a-entity light="type: directional; intensity: 0.65; color: #fff6dc" position="0 7 0"></a-entity>
+      <a-entity light="type: point; intensity: 0.45; distance: 20; decay: 2; color: #9cd6ff" position="0 5 0"></a-entity>
+    </a-entity>
+
+    <a-entity id="wall-art"></a-entity>
+    <a-entity id="exhibits"></a-entity>
+
+    <a-entity id="rig" position="0 1.6 11">
+      <a-camera wasd-controls-enabled="false" look-controls="magicWindowTrackingEnabled: true">
+        <a-cursor
+          id="gazeCursor"
+          fuse="true"
+          fuse-timeout="2000"
+          raycaster="objects: .gaze-target"
+          material="color: #00e5ff; shader: flat; opacity: 0.95"
+          geometry="primitive: ring; radiusInner: 0.010; radiusOuter: 0.018"
+          position="0 0 -1"></a-cursor>
+      </a-camera>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const exhibits = [
+      { pedestal: 1, name: 'ΚΥΛΙΞ', asset: '#model-kylix', file: 'assets/%CE%9A%CE%A5%CE%9B%CE%99%CE%9E.glb', pos: [-8.5, 0, -7.5], type: 'vessel' },
+      { pedestal: 2, name: 'ΛΗΚΥΘΟΣ', asset: '#model-lekythos', file: 'assets/%CE%9B%CE%97%CE%9A%CE%A5%CE%98%CE%9F%CE%A3.glb', pos: [0, 0, -7.5], type: 'vessel' },
+      { pedestal: 3, name: 'ΑΜΦΟΡΕΑΣ', asset: '#model-amphoreas', file: 'assets/%CE%91%CE%9C%CE%A6%CE%9F%CE%A1%CE%95%CE%91%CE%A3.glb', pos: [8.5, 0, -7.5], type: 'vessel' },
+      { pedestal: 4, name: 'Ο ΔΙΣΚΟΒΟΛΟΣ ΤΟΥ ΜΥΡΩΝΑ', asset: '#model-diskobolos', file: 'assets/%CE%9F%20%CE%94%CE%99%CE%A3%CE%9A%CE%9F%CE%92%CE%9F%CE%9B%CE%9F%CE%A3%20%CE%A4%CE%9F%CE%A5%20%CE%9C%CE%A5%CE%A1%CE%A9%CE%9D%CE%91.glb', pos: [-8.5, 0, 0], type: 'statue' },
+      { pedestal: 5, name: 'Ο ΗΝΙΟΧΟΣ ΤΩΝ ΔΕΛΦΩΝ', asset: '#model-hnioxos', file: 'assets/%CE%9F%20%CE%97%CE%9D%CE%99%CE%9F%CE%A7%CE%9F%CE%A3%20%CE%A4%CE%A9%CE%9D%20%CE%94%CE%95%CE%9B%CE%A6%CE%A9%CE%9D.glb', pos: [0, 0, 0], type: 'statue' },
+      { pedestal: 6, name: 'Ο ΔΟΡΥΦΟΡΟΣ', asset: '#model-doryforos', file: 'assets/%CE%9F%20%CE%94%CE%9F%CE%A1%CE%A5%CE%A6%CE%9F%CE%A1%CE%9F%CE%A3.glb', pos: [8.5, 0, 0], type: 'statue' },
+      { pedestal: 7, name: 'Η ΑΦΡΟΔΙΤΗ ΤΗΣ ΜΗΛΟΥ', asset: '#model-afroditi', file: 'assets/%CE%97%20%CE%91%CE%A6%CE%A1%CE%9F%CE%94%CE%99%CE%A4%CE%97%20%CE%A4%CE%97%CE%A3%20%CE%9C%CE%97%CE%9B%CE%9F%CE%A5.glb', pos: [0, 0, 7.5], type: 'statue' }
+    ];
+
+    AFRAME.registerComponent('fit-and-center', {
+      schema: { maxHeight: {default: 2.4}, maxWidth: {default: 1.5}, yOffset: {default: 1.15} },
+      init() {
+        this.el.addEventListener('model-loaded', () => {
+          const obj = this.el.getObject3D('mesh');
+          if (!obj) return;
+          const box = new THREE.Box3().setFromObject(obj);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const sx = this.data.maxWidth / (size.x || 1);
+          const sy = this.data.maxHeight / (size.y || 1);
+          const sz = this.data.maxWidth / (size.z || 1);
+          const scale = Math.min(sx, sy, sz);
+          obj.scale.setScalar(scale);
+          box.setFromObject(obj);
+          box.getCenter(center);
+          box.getSize(size);
+          obj.position.sub(center);
+          obj.position.y += (size.y / 2) + this.data.yOffset;
+        });
+      }
+    });
+
+    AFRAME.registerComponent('gaze-teleport', {
+      schema: { x: {default: 0}, y: {default: 1.6}, z: {default: 0}, target: {default: '#rig'} },
+      init() {
+        this.el.addEventListener('click', () => {
+          const rig = document.querySelector(this.data.target);
+          if (!rig) return;
+          rig.setAttribute('animation__move', `property: position; to: ${this.data.x} ${this.data.y} ${this.data.z}; dur: 650; easing: easeInOutQuad`);
+        });
+      }
+    });
+
+    AFRAME.registerComponent('gaze-open-viewer', {
+      schema: { asset: {default: ''}, name: {default: ''} },
+      init() {
+        this.el.addEventListener('click', () => {
+          const params = new URLSearchParams({ model: this.data.asset, name: this.data.name });
+          window.location.href = `viewer.html?${params.toString()}`;
+        });
+      }
+    });
+
+    function makePedestal(exhibit) {
+      const root = document.createElement('a-entity');
+      root.setAttribute('position', `${exhibit.pos[0]} 0 ${exhibit.pos[2]}`);
+      root.setAttribute('id', `pedestal-${exhibit.pedestal}`);
+
+      const base = document.createElement('a-cylinder');
+      base.setAttribute('position', '0 0.5 0');
+      base.setAttribute('radius', '1.1');
+      base.setAttribute('height', '1');
+      base.setAttribute('color', '#e5e7eb');
+      base.setAttribute('material', 'roughness: 0.4; metalness: 0.08');
+      root.appendChild(base);
+
+      const top = document.createElement('a-cylinder');
+      top.setAttribute('position', '0 1.03 0');
+      top.setAttribute('radius', '1.16');
+      top.setAttribute('height', '0.08');
+      top.setAttribute('color', '#f8fafc');
+      root.appendChild(top);
+
+      const halo = document.createElement('a-ring');
+      halo.setAttribute('position', '0 0.03 0');
+      halo.setAttribute('rotation', '-90 0 0');
+      halo.setAttribute('radius-inner', '1.55');
+      halo.setAttribute('radius-outer', '1.72');
+      halo.setAttribute('color', '#60a5fa');
+      halo.setAttribute('material', 'shader: flat; opacity: 0.55');
+      root.appendChild(halo);
+
+      const modelWrap = document.createElement('a-entity');
+      modelWrap.setAttribute('gltf-model', exhibit.asset);
+      modelWrap.setAttribute('fit-and-center', `maxHeight: ${exhibit.type === 'statue' ? 2.7 : 1.6}; maxWidth: ${exhibit.type === 'statue' ? 1.4 : 1.55}; yOffset: 1.07`);
+      modelWrap.setAttribute('class', 'gaze-target');
+      const front = teleportPos(exhibit.pos, 'front');
+      modelWrap.setAttribute('gaze-teleport', `x: ${front[0]}; y: 1.6; z: ${front[2]}`);
+      root.appendChild(modelWrap);
+
+      const zoomAnchor = document.createElement('a-entity');
+      zoomAnchor.setAttribute('position', '0 1.55 1.28');
+      const zoomCircle = document.createElement('a-circle');
+      zoomCircle.setAttribute('radius', '0.23');
+      zoomCircle.setAttribute('color', '#0ea5e9');
+      zoomCircle.setAttribute('class', 'gaze-target');
+      zoomCircle.setAttribute('material', 'shader: flat; opacity: 0.96');
+      zoomCircle.setAttribute('gaze-open-viewer', `asset: ${exhibit.file}; name: ${exhibit.name}`);
+      const zoomText = document.createElement('a-text');
+      zoomText.setAttribute('value', '🔍');
+      zoomText.setAttribute('align', 'center');
+      zoomText.setAttribute('color', '#ffffff');
+      zoomText.setAttribute('position', '0 0 0.01');
+      zoomText.setAttribute('width', '1.5');
+      zoomAnchor.appendChild(zoomCircle);
+      zoomAnchor.appendChild(zoomText);
+      root.appendChild(zoomAnchor);
+
+      const sides = [
+        { key: 'front', pos: [0, 0.05, 2.15], rot: '0 180 0', tpos: [0, 1.2, 1.18] },
+        { key: 'back',  pos: [0, 0.05, -2.15], rot: '0 0 0', tpos: [0, 1.2, -1.18] },
+        { key: 'right', pos: [2.15, 0.05, 0], rot: '0 -90 0', tpos: [1.18, 1.2, 0] },
+        { key: 'left',  pos: [-2.15, 0.05, 0], rot: '0 90 0', tpos: [-1.18, 1.2, 0] }
+      ];
+
+      sides.forEach(side => {
+        const tp = teleportPos(exhibit.pos, side.key);
+
+        const nameText = document.createElement('a-text');
+        nameText.setAttribute('value', exhibit.name);
+        nameText.setAttribute('position', `${side.tpos[0]} ${side.tpos[1]} ${side.tpos[2]}`);
+        nameText.setAttribute('rotation', side.rot);
+        nameText.setAttribute('align', 'center');
+        nameText.setAttribute('color', '#0f172a');
+        nameText.setAttribute('width', '4.6');
+        nameText.setAttribute('wrap-count', '18');
+        root.appendChild(nameText);
+
+        const hotspot = document.createElement('a-cylinder');
+        hotspot.setAttribute('position', `${side.pos[0]} 0.07 ${side.pos[2]}`);
+        hotspot.setAttribute('rotation', '-90 0 0');
+        hotspot.setAttribute('radius', '0.34');
+        hotspot.setAttribute('height', '0.06');
+        hotspot.setAttribute('color', '#2563eb');
+        hotspot.setAttribute('class', 'gaze-target');
+        hotspot.setAttribute('material', 'shader: flat; opacity: 0.92');
+        hotspot.setAttribute('gaze-teleport', `x: ${tp[0]}; y: 1.6; z: ${tp[2]}`);
+        root.appendChild(hotspot);
+
+        const arrow = document.createElement('a-text');
+        arrow.setAttribute('value', '➜');
+        arrow.setAttribute('position', `${side.pos[0]} 0.09 ${side.pos[2]}`);
+        arrow.setAttribute('rotation', '-90 0 0');
+        arrow.setAttribute('align', 'center');
+        arrow.setAttribute('color', '#ffffff');
+        arrow.setAttribute('width', '1.8');
+        root.appendChild(arrow);
+      });
+
+      return root;
+    }
+
+    function teleportPos(base, side) {
+      const [x, , z] = base;
+      const d = 2.75;
+      switch (side) {
+        case 'front': return [x, 0, z + d];
+        case 'back': return [x, 0, z - d];
+        case 'left': return [x - d, 0, z];
+        case 'right': return [x + d, 0, z];
+        default: return [x, 0, z + d];
+      }
+    }
+
+    function addWallPosters() {
+      const wallArt = document.getElementById('wall-art');
+      const posterData = [
+        { src: '#poster1', pos: '-7 3 -13.84', rot: '0 0 0' },
+        { src: '#poster2', pos: '0 3 -13.84', rot: '0 0 0' },
+        { src: '#poster1', pos: '7 3 -13.84', rot: '0 0 0' },
+        { src: '#poster2', pos: '-13.84 3 -7', rot: '0 90 0' },
+        { src: '#poster1', pos: '-13.84 3 0', rot: '0 90 0' },
+        { src: '#poster2', pos: '-13.84 3 7', rot: '0 90 0' },
+        { src: '#poster1', pos: '13.84 3 -7', rot: '0 -90 0' },
+        { src: '#poster2', pos: '13.84 3 0', rot: '0 -90 0' },
+        { src: '#poster1', pos: '13.84 3 7', rot: '0 -90 0' },
+        { src: '#poster2', pos: '-7 3 13.84', rot: '0 180 0' },
+        { src: '#poster1', pos: '0 3 13.84', rot: '0 180 0' },
+        { src: '#poster2', pos: '7 3 13.84', rot: '0 180 0' }
+      ];
+      posterData.forEach(item => {
+        const frame = document.createElement('a-plane');
+        frame.setAttribute('position', item.pos);
+        frame.setAttribute('rotation', item.rot);
+        frame.setAttribute('width', '4.4');
+        frame.setAttribute('height', '2.5');
+        frame.setAttribute('material', `src: ${item.src}; roughness: 0.75`);
+        wallArt.appendChild(frame);
+      });
+
+      const logoData = [
+        { pos: '-11.2 5.05 -13.83', rot: '0 0 0' },
+        { pos: '11.2 5.05 -13.83', rot: '0 0 0' },
+        { pos: '-11.2 5.05 13.83', rot: '0 180 0' },
+        { pos: '11.2 5.05 13.83', rot: '0 180 0' },
+        { pos: '-13.83 5.05 -11.2', rot: '0 90 0' },
+        { pos: '-13.83 5.05 11.2', rot: '0 90 0' },
+        { pos: '13.83 5.05 -11.2', rot: '0 -90 0' },
+        { pos: '13.83 5.05 11.2', rot: '0 -90 0' }
+      ];
+      logoData.forEach(item => {
+        const logo = document.createElement('a-plane');
+        logo.setAttribute('position', item.pos);
+        logo.setAttribute('rotation', item.rot);
+        logo.setAttribute('width', '2.1');
+        logo.setAttribute('height', '2.8');
+        logo.setAttribute('material', 'src: #logoPierce; transparent: true; alphaTest: 0.1');
+        wallArt.appendChild(logo);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('exhibits');
+      exhibits.forEach(ex => container.appendChild(makePedestal(ex)));
+      addWallPosters();
+
+      document.getElementById('enterVrBtn').addEventListener('click', () => {
+        const scene = document.querySelector('a-scene');
+        if (scene && scene.enterVR) scene.enterVR();
+      });
+
+      const scene = document.querySelector('a-scene');
+      scene.addEventListener('loaded', () => setTimeout(() => {
+        const loading = document.getElementById('loading');
+        if (loading) loading.style.display = 'none';
+      }, 1200));
+    });
+  </script>
+</body>
+</html>
